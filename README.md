@@ -1,4 +1,12 @@
-# react-aws-dashboard
+<p align="center"><img src="docs/assets/banner.png" alt="react-aws-dashboard: A desktop app template with a Python backend and a React frontend" width="880"></p>
+
+<p align="center"><strong>A desktop app template with a Python backend and a React frontend</strong></p>
+
+<p align="center"><a href="LICENSE"><img src="https://img.shields.io/github/license/conao3/react-aws-dashboard" alt="License"></a> <a href="https://github.com/conao3/react-aws-dashboard/stargazers"><img src="https://img.shields.io/github/stars/conao3/react-aws-dashboard?style=flat" alt="GitHub stars"></a></p>
+
+<p align="center"><a href="#installation">Installation</a> | <a href="#development">Development</a> | <a href="#how-it-works">How It Works</a> | <a href="#license">License</a></p>
+
+<h1>react-aws-dashboard</h1>
 
 A desktop application template combining a Python backend with a React frontend using Eel.
 
