@@ -15,7 +15,7 @@ A desktop application template combining a Python backend with a React frontend 
 This project provides a starting point for building cross-platform desktop applications with:
 
 - **Backend**: Python with Eel for native desktop integration
-- **Frontend**: React 18 with TypeScript and Vite
+- **Frontend**: React 19 with TypeScript and Vite
 - **Packaging**: PyInstaller for creating standalone executables
 
 Eel acts as a bridge between Python and the browser-based UI, allowing seamless communication between the two layers.
@@ -38,7 +38,7 @@ poetry install
 
 ```bash
 cd web-src
-npm install
+pnpm install
 ```
 
 ## Development
@@ -47,7 +47,7 @@ npm install
 
 ```bash
 cd web-src
-npm run build
+pnpm build
 ```
 
 The build output will be placed in the `web` directory, which Eel serves to the desktop window.
