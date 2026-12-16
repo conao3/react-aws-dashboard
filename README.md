@@ -23,8 +23,9 @@ Eel acts as a bridge between Python and the browser-based UI, allowing seamless 
 ## Requirements
 
 - Python 3.15
-- Node.js 18 or later
-- Poetry (Python package manager)
+- Node.js 22.12 or later (Node.js 24 LTS recommended)
+- Poetry (Python package manager) and the pnpm version pinned in `web-src/package.json`
+- Chrome or Chromium for the Eel desktop window
 
 ## Installation
 
@@ -38,7 +39,7 @@ poetry install
 
 ```bash
 cd web-src
-pnpm install
+pnpm install --frozen-lockfile
 ```
 
 ## Development
@@ -50,9 +51,11 @@ cd web-src
 pnpm build
 ```
 
-The build output will be placed in the `web` directory, which Eel serves to the desktop window.
+The build replaces the generated `web/` directory at the repository root, which Eel serves to the desktop window.
 
 ### Run the Application
+
+From the repository root after building the frontend:
 
 ```bash
 poetry run python py-src/app.py
@@ -60,7 +63,23 @@ poetry run python py-src/app.py
 
 <img src="images/main-window.png" width="836" alt="Main window of the app">
 
-The main window in its initial state, in the light color scheme. The window shows the default content of the starter template.
+The screenshot shows the original starter window. In the current app, enter a name in **Python bridge demo** to see a greeting returned by Python. **Click me** still prints a hello message in the Python terminal.
+
+Run `pnpm dev` from `web-src/` to preview the frontend without Python. The counter stays usable, but the Python controls are disabled. When the desktop app serves the page, the bridge comes from that same server; no frontend host or port configuration is needed.
+
+### Test Offline
+
+After the project dependencies have been installed, these checks do not require a network connection:
+
+```bash
+poetry run python -m unittest discover -s tests -v
+cd web-src
+pnpm test
+pnpm lint
+pnpm build
+```
+
+The Python tests launch the real entry point with fixture assets and a stand-in Eel module. The JavaScript tests exercise the two-step Eel call interface without a server.
 
 ## Project Structure
 
@@ -71,6 +90,7 @@ react-aws-dashboard/
 ├── web-src/          # React frontend source
 │   ├── src/          # TypeScript source files
 │   └── package.json  # Frontend dependencies
+├── tests/            # Offline Python entry-point tests
 ├── web/              # Built frontend (generated)
 ├── pyproject.toml    # Python project configuration
 └── poetry.lock       # Python dependency lock file
@@ -78,29 +98,33 @@ react-aws-dashboard/
 
 ## How It Works
 
-The application uses Eel to expose Python functions to the JavaScript frontend. Functions decorated with `@eel.expose` become callable from the React application through the global `eel` object.
+The Python entry point registers functions with `eel.expose` before it starts Eel. The frontend can call them through the global `eel` object provided by `/eel.js`.
 
 Example Python function:
 
 ```python
-@eel.expose
 def get_greeting(name):
     return f"hello {name}"
+
+# During startup, before eel.init() and eel.start():
+eel.expose(get_greeting)
 ```
 
 Example TypeScript call:
 
 ```typescript
-eel.get_greeting("world")
+const greeting = await eel.get_greeting("world")()
 ```
 
 ## Building for Distribution
 
-Use PyInstaller to create a standalone executable:
+Build the frontend first, then run PyInstaller from the repository root. Include both the generated frontend and Eel’s JavaScript resources:
 
 ```bash
-poetry run pyinstaller py-src/app.py --onefile --windowed
+poetry run pyinstaller py-src/app.py --onefile --windowed --add-data "web:web" --collect-data eel
 ```
+
+The bundled app looks for its frontend inside the executable’s extraction directory, regardless of where it is launched from. A compatible browser is still required on the target machine.
 
 ## License
 

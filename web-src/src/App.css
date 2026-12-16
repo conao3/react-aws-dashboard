@@ -40,3 +40,27 @@
 .read-the-docs {
   color: #888;
 }
+
+.greeting-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.greeting-form input {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 0.5rem;
+  font: inherit;
+}
+
+.greeting-status {
+  min-height: 1.5em;
+  overflow-wrap: anywhere;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}

@@ -1,10 +1,13 @@
-[tool.poetry]
+[project]
 name = "react-aws-dashboard"
 version = "0.1.0"
-description = ""
-authors = ["Naoya Yamashita <conao3@gmail.com>"]
+description = "A desktop app template with a Python backend and a React frontend"
+authors = [{name = "Naoya Yamashita", email = "conao3@gmail.com"}]
 readme = "README.md"
-packages = [{include = "react_aws_dashboard"}]
+dynamic = ["dependencies", "requires-python"]
+
+[tool.poetry]
+package-mode = false
 
 [tool.poetry.dependencies]
 python = ">=3.15,<3.16"
