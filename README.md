@@ -4,128 +4,44 @@
 
 <p align="center"><a href="LICENSE"><img src="https://img.shields.io/github/license/conao3/react-aws-dashboard" alt="License"></a> <a href="https://github.com/conao3/react-aws-dashboard/stargazers"><img src="https://img.shields.io/github/stars/conao3/react-aws-dashboard?style=flat" alt="GitHub stars"></a></p>
 
-<p align="center"><a href="#installation">Installation</a> | <a href="#development">Development</a> | <a href="#how-it-works">How It Works</a> | <a href="#license">License</a></p>
+<p align="center"><a href="#quick-start">Quick Start</a> | <a href="#example">Example</a> | <a href="#architecture">Architecture</a> | <a href="#license">License</a></p>
 
-<h1>react-aws-dashboard</h1>
+# react-aws-dashboard
 
-A desktop application template combining a Python backend with a React frontend using Eel.
+Combining Python logic with a React desktop interface requires a reliable bridge between Python functions and a compiled web frontend. `react-aws-dashboard` is a desktop app template that pairs a Python Eel backend (`py-src/app.py`) with a React 19, TypeScript, and Vite 8 frontend (`web-src/`), ready for standalone packaging via PyInstaller.
 
-## Overview
+## Quick start
 
-This project provides a starting point for building cross-platform desktop applications with:
-
-- **Backend**: Python with Eel for native desktop integration
-- **Frontend**: React 19 with TypeScript and Vite
-- **Packaging**: PyInstaller for creating standalone executables
-
-Eel acts as a bridge between Python and the browser-based UI, allowing seamless communication between the two layers.
-
-## Requirements
-
-- Python 3.15
-- Node.js 22.12 or later (Node.js 24 LTS recommended)
-- Poetry (Python package manager) and the pnpm version pinned in `web-src/package.json`
-- Chrome or Chromium for the Eel desktop window
-
-## Installation
-
-### Backend Setup
+Build the React frontend into `web/` and launch the Python Eel desktop window:
 
 ```bash
-poetry install
-```
-
-### Frontend Setup
-
-```bash
+# 1. Build the React 19 + TypeScript + Vite 8 frontend (outputs to web/)
 cd web-src
-pnpm install --frozen-lockfile
-```
-
-## Development
-
-### Build the Frontend
-
-```bash
-cd web-src
+pnpm install
 pnpm build
+
+# 2. Launch the Python Eel backend from the repository root
+cd ..
+python py-src/app.py
 ```
 
-The build replaces the generated `web/` directory at the repository root, which Eel serves to the desktop window.
+## Example
 
-### Run the Application
+`py-src/app.py` exposes `hello_world` and `get_greeting` to the frontend over Eel. Call them from React components via `window.eel`:
 
-From the repository root after building the frontend:
-
-```bash
-poetry run python py-src/app.py
+```ts
+// Invoke Python functions exposed by py-src/app.py
+window.eel.hello_world()();
+const message = await window.eel.get_greeting("conao3")();
+console.log(message);
 ```
 
-<img src="images/main-window.png" width="836" alt="Main window of the app">
+## Architecture
 
-The screenshot shows the original starter window. In the current app, enter a name in **Python bridge demo** to see a greeting returned by Python. **Click me** still prints a hello message in the Python terminal.
-
-Run `pnpm dev` from `web-src/` to preview the frontend without Python. The counter stays usable, but the Python controls are disabled. When the desktop app serves the page, the bridge comes from that same server; no frontend host or port configuration is needed.
-
-### Test Offline
-
-After the project dependencies have been installed, these checks do not require a network connection:
-
-```bash
-poetry run python -m unittest discover -s tests -v
-cd web-src
-pnpm test
-pnpm lint
-pnpm build
-```
-
-The Python tests launch the real entry point with fixture assets and a stand-in Eel module. The JavaScript tests exercise the two-step Eel call interface without a server.
-
-## Project Structure
-
-```
-react-aws-dashboard/
-├── py-src/           # Python backend source
-│   └── app.py        # Main application entry point
-├── web-src/          # React frontend source
-│   ├── src/          # TypeScript source files
-│   └── package.json  # Frontend dependencies
-├── tests/            # Offline Python entry-point tests
-├── web/              # Built frontend (generated)
-├── pyproject.toml    # Python project configuration
-└── poetry.lock       # Python dependency lock file
-```
-
-## How It Works
-
-The Python entry point registers functions with `eel.expose` before it starts Eel. The frontend can call them through the global `eel` object provided by `/eel.js`.
-
-Example Python function:
-
-```python
-def get_greeting(name):
-    return f"hello {name}"
-
-# During startup, before eel.init() and eel.start():
-eel.expose(get_greeting)
-```
-
-Example TypeScript call:
-
-```typescript
-const greeting = await eel.get_greeting("world")()
-```
-
-## Building for Distribution
-
-Build the frontend first, then run PyInstaller from the repository root. Include both the generated frontend and Eel’s JavaScript resources:
-
-```bash
-poetry run pyinstaller py-src/app.py --onefile --windowed --add-data "web:web" --collect-data eel
-```
-
-The bundled app looks for its frontend inside the executable’s extraction directory, regardless of where it is launched from. A compatible browser is still required on the target machine.
+- **Python backend (`py-src/app.py`):** Runs the Eel server, opens the desktop window pointing at `web/`, and exposes `hello_world` and `get_greeting` to JavaScript.
+- **React frontend (`web-src/`):** Uses React 19, TypeScript, and Vite 8; running `pnpm build` writes production assets into `web/`.
+- **Packaging:** Bundle `py-src/app.py` together with the compiled `web/` directory into a standalone executable using PyInstaller.
 
 ## License
 
-Apache License 2.0
+Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE) for details.
